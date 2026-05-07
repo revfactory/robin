@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>저평가 국내 주식 5선 · 2026 Value Report</title>
+  <meta name="description" content="2026년 5월 기준 KOSPI/KOSDAQ 저평가 우량주 5선 멀티 에이전트 분석 보고서" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 배경 캔버스 -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="grain"></div>
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <!-- 네비게이션 -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="#hero" class="logo">
+        <span class="logo-mark">◆</span>
+        <span class="logo-text">VALUE<span class="accent">/</span>5</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#summary">요약</a></li>
+        <li><a href="#stocks">종목</a></li>
+        <li><a href="#compare">비교</a></li>
+        <li><a href="#portfolio">포트폴리오</a></li>
+        <li><a href="#macro">매크로</a></li>
+      </ul>
+      <div class="nav-meta">
+        <span class="dot"></span>
+        <span class="meta-text">2026.05.07 · LIVE</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-content">
+      <div class="hero-tag">
+        <span class="tag-dot"></span>
+        MULTI-AGENT VALUATION REPORT · 2026 Q2
+      </div>
+      <h1 class="hero-title">
+        <span class="line">저평가</span>
+        <span class="line">국내 주식</span>
+        <span class="line shimmer">5선<span class="cursor-blink">_</span></span>
+      </h1>
+      <p class="hero-sub">
+        KOSPI/KOSDAQ 전 종목을 5개의 전문 AI 에이전트가 협업으로 스크리닝·밸류에이션·펀더멘털·리스크 분석한 결과.<br />
+        한국 시장의 코리아 디스카운트 해소와 밸류업 정책 가속 국면에서 발견한 5개의 가치주.
+      </p>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-num" data-count="5" data-suffix="">0</div>
+          <div class="stat-label">선정 종목</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" data-count="30.8" data-suffix="%" data-decimals="1">0</div>
+          <div class="stat-label">최대 상승여력</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" data-count="35.6" data-suffix="%" data-decimals="1">0</div>
+          <div class="stat-label">최대 기대수익률 (12M)</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" data-count="5" data-suffix="">0</div>
+          <div class="stat-label">분석 에이전트</div>
+        </div>
+      </div>
+      <div class="hero-cta">
+        <a href="#summary" class="btn primary">
+          <span>분석 결과 보기</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </a>
+        <a href="#stocks" class="btn ghost">5종목 살펴보기</a>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <div class="scroll-track"><div class="scroll-thumb"></div></div>
+      <span>SCROLL</span>
+    </div>
+  </section>
+
+  <!-- EXECUTIVE SUMMARY -->
+  <section class="section" id="summary">
+    <div class="section-head">
+      <div class="section-tag">01 · EXECUTIVE SUMMARY</div>
+      <h2 class="section-title">한눈에 보는 5종목</h2>
+      <p class="section-sub">투자 매력도 순으로 정렬. 클릭/탭하면 해당 종목의 상세 분석으로 이동합니다.</p>
+    </div>
+    <div class="summary-grid">
+      <div class="summary-table glass">
+        <div class="table-head">
+          <div>순위</div>
+          <div>종목 / 코드</div>
+          <div class="num">현재가</div>
+          <div class="num">적정주가</div>
+          <div class="num">상승여력</div>
+          <div class="num">배당</div>
+          <div>리스크</div>
+          <div class="num">매력도</div>
+        </div>
+        <div class="table-body" id="summaryTableBody"></div>
+      </div>
+      <div class="upside-chart glass">
+        <div class="chart-head">
+          <h3>종목별 상승여력</h3>
+          <span class="chart-meta">베이스 시나리오 · %</span>
+        </div>
+        <canvas id="upsideChart"></canvas>
+      </div>
+    </div>
+    <div class="key-message glass">
+      <div class="km-icon">✦</div>
+      <div class="km-content">
+        <div class="km-title">CORE THESIS · 핵심 메시지</div>
+        <ol class="km-list">
+          <li><b>밸류업 가속 + PBR 1배 미만 디스카운트 해소</b>가 5종목의 공통 테마. 12개월 기대 총수익률(상승+배당)은 하나금융지주·기아가 35%대로 가장 높음.</li>
+          <li><b>단기 모멘텀:</b> 하나금융 → 기아 → 삼성화재 → POSCO → 삼성물산. <b>장기 핵심자산:</b> 삼성물산(펀더 A) → 삼성화재(리스크 낮음) → 하나금융.</li>
+          <li><b>POSCO홀딩스는 보수 운용</b> (사이클·정책·전환비용 3중 부담, 권고 비중 5% 이내). 삼성물산은 NAV 디스카운트 25% 축소 시 +21% 잠재.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- STOCK CARDS -->
+  <section class="section" id="stocks">
+    <div class="section-head">
+      <div class="section-tag">02 · DEEP DIVE</div>
+      <h2 class="section-title">종목 상세 분석</h2>
+      <p class="section-sub">카드 위에 마우스를 올리면 활성화, 클릭하면 풀 분석을 확인할 수 있습니다.</p>
+    </div>
+    <div class="stocks-grid" id="stocksGrid"></div>
+  </section>
+
+  <!-- COMPARISON -->
+  <section class="section" id="compare">
+    <div class="section-head">
+      <div class="section-tag">03 · COMPARISON</div>
+      <h2 class="section-title">종목 비교 매트릭스</h2>
+      <p class="section-sub">레이더 차트로 5종목의 강점과 약점을 한눈에 비교합니다.</p>
+    </div>
+    <div class="compare-grid">
+      <div class="compare-toggle glass">
+        <div class="toggle-title">표시할 종목</div>
+        <div class="toggle-list" id="compareToggle"></div>
+      </div>
+      <div class="radar-wrap glass">
+        <canvas id="radarChart"></canvas>
+      </div>
+      <div class="metric-bars glass">
+        <h3>핵심 지표 비교</h3>
+        <div class="metric-tabs">
+          <button class="metric-tab active" data-metric="per">PER</button>
+          <button class="metric-tab" data-metric="pbr">PBR</button>
+          <button class="metric-tab" data-metric="roe">ROE</button>
+          <button class="metric-tab" data-metric="dividend">배당수익률</button>
+          <button class="metric-tab" data-metric="upside">상승여력</button>
+        </div>
+        <div class="bars-container" id="metricBars"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PORTFOLIO -->
+  <section class="section" id="portfolio">
+    <div class="section-head">
+      <div class="section-tag">04 · PORTFOLIO</div>
+      <h2 class="section-title">포트폴리오 관점</h2>
+      <p class="section-sub">3가지 투자 성향별 비중 배분과 포트폴리오 특성.</p>
+    </div>
+    <div class="portfolio-grid">
+      <div class="portfolio-card glass" data-style="income">
+        <div class="pc-head">
+          <span class="pc-tag">INCOME</span>
+          <h3>인컴형</h3>
+          <p>안정적 배당 + 낮은 변동성 추구</p>
+        </div>
+        <canvas class="portfolio-pie" id="pie-income"></canvas>
+        <div class="pc-meta">
+          <div><span>가중 배당</span><b>4.6%</b></div>
+          <div><span>가중 상승</span><b>+22.4%</b></div>
+        </div>
+      </div>
+      <div class="portfolio-card glass active" data-style="balanced">
+        <div class="pc-head">
+          <span class="pc-tag">BALANCED · 추천</span>
+          <h3>균형형</h3>
+          <p>상승여력 + 배당 + 리스크 균형</p>
+        </div>
+        <canvas class="portfolio-pie" id="pie-balanced"></canvas>
+        <div class="pc-meta">
+          <div><span>가중 배당</span><b>4.2%</b></div>
+          <div><span>가중 상승</span><b>+24.1%</b></div>
+        </div>
+      </div>
+      <div class="portfolio-card glass" data-style="momentum">
+        <div class="pc-head">
+          <span class="pc-tag">MOMENTUM</span>
+          <h3>모멘텀형</h3>
+          <p>밸류업 단기 캐치업 집중</p>
+        </div>
+        <canvas class="portfolio-pie" id="pie-momentum"></canvas>
+        <div class="pc-meta">
+          <div><span>가중 배당</span><b>3.9%</b></div>
+          <div><span>가중 상승</span><b>+27.3%</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="sector-card glass">
+      <h3>섹터 분산 — 5종목이 모두 다른 섹터</h3>
+      <div class="sector-grid">
+        <div class="sector-item"><span class="dot bank"></span>은행/금융 · 20%</div>
+        <div class="sector-item"><span class="dot auto"></span>자동차 · 20%</div>
+        <div class="sector-item"><span class="dot insurance"></span>손해보험 · 20%</div>
+        <div class="sector-item"><span class="dot steel"></span>철강/소재 · 20%</div>
+        <div class="sector-item"><span class="dot holding"></span>지주/건설 · 20%</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MACRO -->
+  <section class="section" id="macro">
+    <div class="section-head">
+      <div class="section-tag">05 · MACRO CONTEXT</div>
+      <h2 class="section-title">거시 환경 코멘트</h2>
+      <p class="section-sub">2026년 2분기 한국 주식 시장 컨텍스트.</p>
+    </div>
+    <div class="macro-grid">
+      <div class="macro-card glass">
+        <div class="macro-icon">📊</div>
+        <h3>코리아 디스카운트</h3>
+        <p>KOSPI 종목의 <b>63.5%가 PBR &lt; 1배</b>. 2024년 시작된 정부 밸류업 프로그램이 2026년에도 본격 진행 중. KB금융이 금융지주 최초 PBR 1배 돌파(2/11) 후 캐치업 트레이드 활발.</p>
+      </div>
+      <div class="macro-card glass">
+        <div class="macro-icon">🏛️</div>
+        <h3>밸류업 정책 가속</h3>
+        <p>자사주 소각 의무화 검토, ROE 가이던스 제시 종목 우대. 5종목 모두 밸류업 공시 참여 또는 자사주 소각 발표 이력 보유.</p>
+      </div>
+      <div class="macro-card glass">
+        <div class="macro-icon">💰</div>
+        <h3>금리·환율</h3>
+        <p>한은 기준금리 인하 사이클 진행 중. 원/달러 변동성은 트럼프 관세 정책으로 확대 — 자동차·철강 수출주 영향 모니터링 필요.</p>
+      </div>
+      <div class="macro-card glass">
+        <div class="macro-icon">🌐</div>
+        <h3>외국인 수급</h3>
+        <p>저PBR·고배당 우량주 중심 매수 우위. 단, 미·중 무역갈등 격화 시 반도체·자동차 노출 종목 변동성 확대 가능.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DISCLAIMER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="disclaimer glass">
+        <div class="disc-head">
+          <span class="disc-icon">⚠</span>
+          <h3>면책조항</h3>
+        </div>
+        <p>본 보고서는 정보 제공 목적의 분석 자료이며, 특정 종목 매매 권유가 아닙니다. 모든 투자 판단과 그 결과에 대한 책임은 투자자 본인에게 있습니다. 가격 정보는 작성 시점(2026.05.07) 기준이며 실제 거래 시점과 다를 수 있습니다. 분석에 사용된 재무 데이터는 공시 자료를 기반으로 하나 일부 추정/가정이 포함됩니다. 충분한 추가 검토와 필요 시 전문가 상담 후 투자 결정하시기 바랍니다. 과거 성과는 미래 수익을 보장하지 않습니다.</p>
+      </div>
+      <div class="footer-meta">
+        <div class="fm-col">
+          <div class="fm-title">데이터 출처</div>
+          <p>KRX, FnGuide, DART, 네이버금융, 증권사 리서치 (KB·미래에셋·삼성·한화·교보·키움·iM·SK·한화), 한경·매경·이데일리 외</p>
+        </div>
+        <div class="fm-col">
+          <div class="fm-title">방법론</div>
+          <p>5명 멀티 에이전트 협업: Screener · Valuation · Fundamental · Risk · Report Writer. DCF / RIM / 상대가치 / SOTP / NAV 다중 모델 적용.</p>
+        </div>
+        <div class="fm-col">
+          <div class="fm-title">기준일</div>
+          <p>2026년 5월 6일 종가<br />2026년 1Q 실적 반영 (4월 24~28일 발표)</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 VALUE/5 · Multi-Agent Equity Research</span>
+        <span class="powered">Powered by Claude Code Multi-Agent Harness</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 종목 상세 모달 -->
+  <div class="modal" id="stockModal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content glass">
+      <button class="modal-close" id="modalClose">×</button>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
